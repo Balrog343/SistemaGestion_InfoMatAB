@@ -6,6 +6,8 @@ from config import CONFIGURACIONES
 
 from app.extensions import csrf, db, limiter, login_manager, migrate
 
+from app.models import Usuario
+
 
 def create_app(nombre_config=None):
     nombre_config = nombre_config or os.environ.get("FLASK_CONFIG", "development")
@@ -25,8 +27,8 @@ def create_app(nombre_config=None):
 
     @login_manager.user_loader
     def cargar_usuario(id_usuario):
-        # Temporal: se reemplaza en el Paso 4 por la consulta al modelo Usuario.
-        return None
+        usuario = db.session.get(Usuario, int(id_usuario))
+        return usuario if usuario and usuario.activo else None
 
     from app.routes.public import bp as public_bp
 
