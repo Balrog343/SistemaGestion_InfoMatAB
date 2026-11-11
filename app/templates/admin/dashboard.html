@@ -1,0 +1,7 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}Panel principal{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Panel principal</h1>
+<p>Bienvenido(a), {{ current_user.nombre_completo }}.</p>
+<p class="text-muted">Los indicadores y accesos rápidos se agregarán en los siguientes sprints.</p>
+{% endblock %}

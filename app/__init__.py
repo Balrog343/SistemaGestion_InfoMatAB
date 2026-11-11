@@ -31,9 +31,30 @@ def create_app(nombre_config=None):
         usuario = db.session.get(Usuario, int(id_usuario))
         return usuario if usuario and usuario.activo else None
 
+    from app.routes.admin import bp as admin_bp
+    from app.routes.auth import bp as auth_bp
     from app.routes.public import bp as public_bp
 
     app.register_blueprint(public_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+
+    from flask import render_template
+
+    def _pagina_error(codigo, mensaje):
+        return render_template("errores/error.html", codigo=codigo, mensaje=mensaje), codigo
+
+    @app.errorhandler(403)
+    def error_403(error):
+        return _pagina_error(403, "No tiene permiso para acceder a esta sección.")
+
+    @app.errorhandler(404)
+    def error_404(error):
+        return _pagina_error(404, "La página solicitada no existe.")
+
+    @app.errorhandler(429)
+    def error_429(error):
+        return _pagina_error(429, "Demasiadas solicitudes. Espere un momento e intente de nuevo.")
 
     from app.commands import registrar_comandos
 

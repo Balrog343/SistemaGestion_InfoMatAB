@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block navegacion %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('admin.dashboard') }}">Aguas Blancas</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Inicio</a></li>
+        {% if current_user.es_administrador %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.reportes') }}">Reportes</a></li>
+        {% endif %}
+      </ul>
+      <span class="navbar-text me-3">{{ current_user.nombre_completo }} ({{ current_user.rol }})</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+      </form>
+    </div>
+  </div>
+</nav>
+{% endblock %}

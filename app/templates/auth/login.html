@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3 text-center">Acceso administrativo</h1>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.nombre_usuario.label(class="form-label") }}
+            {% set clase_usuario = "form-control is-invalid" if form.nombre_usuario.errors else "form-control" %}
+            {{ form.nombre_usuario(class=clase_usuario, autocomplete="username", autofocus=true) }}
+            {% for error in form.nombre_usuario.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            {% set clase_clave = "form-control is-invalid" if form.password.errors else "form-control" %}
+            {{ form.password(class=clase_clave, autocomplete="current-password") }}
+            {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          </div>
+          {{ form.enviar(class="btn btn-primary w-100") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
