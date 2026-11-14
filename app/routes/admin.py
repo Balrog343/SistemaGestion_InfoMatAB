@@ -1,22 +1,10 @@
 from flask import Blueprint, render_template
-from flask_login import login_required
 
+from app.routes.comunes import proteger_panel
 from app.services.permisos import rol_requerido
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
-
-
-@bp.before_request
-@login_required
-def exigir_sesion():
-    """Protege todas las rutas del panel privado: sin sesión, no se entra."""
-
-
-@bp.after_request
-def sin_cache(respuesta):
-    """Evita que el navegador guarde páginas privadas."""
-    respuesta.headers["Cache-Control"] = "no-store"
-    return respuesta
+proteger_panel(bp)
 
 
 @bp.route("/")

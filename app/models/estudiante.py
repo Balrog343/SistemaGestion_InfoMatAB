@@ -1,8 +1,8 @@
 from app.extensions import db
-from app.models.mixins import MarcaTiempoMixin
+from app.models.mixins import MarcaTiempoMixin, PersonaMixin
 
 
-class Estudiante(MarcaTiempoMixin, db.Model):
+class Estudiante(PersonaMixin, MarcaTiempoMixin, db.Model):
     __tablename__ = "estudiantes"
     __table_args__ = (
         db.UniqueConstraint(

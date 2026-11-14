@@ -1,0 +1,32 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_campos.html" import campo %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row">
+        <div class="col-md-4">{{ campo(form.tipo_documento, clase="form-select") }}</div>
+        <div class="col-md-8">
+          {{ campo(form.numero_documento, ayuda="Ejemplo: 8-123-456. Se guarda sin espacios y en mayúsculas.", autocomplete="off") }}
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ campo(form.nombres) }}</div>
+        <div class="col-md-6">{{ campo(form.apellidos) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-4">{{ campo(form.fecha_nacimiento, ayuda="La edad se calcula automáticamente.") }}</div>
+        <div class="col-md-4">{{ campo(form.telefono_principal) }}</div>
+        <div class="col-md-4">{{ campo(form.telefono_secundario) }}</div>
+      </div>
+      <div class="d-flex gap-2">
+        {{ form.guardar(class="btn btn-primary") }}
+        <a class="btn btn-outline-secondary" href="{{ cancelar }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

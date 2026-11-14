@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}{{ acudiente.nombre_completo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ acudiente.nombre_completo }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('acudientes.listar') }}">Volver</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('acudientes.editar', id_acudiente=acudiente.id) }}">Editar</a>
+    {% if current_user.es_administrador %}
+    <form method="post" action="{{ url_for('acudientes.eliminar', id_acudiente=acudiente.id) }}"
+          onsubmit="return confirm('¿Eliminar este acudiente? Esta acción no se puede deshacer.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger" type="submit">Eliminar</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Documento</dt>
+      <dd class="col-sm-8">{{ acudiente.tipo_documento_texto }}: {{ acudiente.numero_documento }}</dd>
+      <dt class="col-sm-4">Fecha de nacimiento</dt>
+      <dd class="col-sm-8">{{ acudiente.fecha_nacimiento.strftime('%d/%m/%Y') }} ({{ acudiente.edad }} años)</dd>
+      <dt class="col-sm-4">Teléfono principal</dt>
+      <dd class="col-sm-8">{{ acudiente.telefono_principal }}</dd>
+      <dt class="col-sm-4">Teléfono secundario</dt>
+      <dd class="col-sm-8">{{ acudiente.telefono_secundario or "—" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<h2 class="h5">Estudiantes asociados</h2>
+{% if acudiente.estudiantes %}
+<ul class="list-group">
+  {% for e in acudiente.estudiantes %}
+  <li class="list-group-item">{{ e.apellidos }}, {{ e.nombres }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Este acudiente aún no tiene estudiantes asociados.</p>
+{% endif %}
+{% endblock %}

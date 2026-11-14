@@ -2,7 +2,8 @@ import pytest
 
 from app import create_app
 from app.extensions import db
-from app.models import Usuario
+from datetime import date
+from app.models import Acudiente, Usuario
 
 CLAVE_VALIDA = "ClaveSegura2026"
 
@@ -71,3 +72,38 @@ def login(client):
         )
 
     return _login
+
+@pytest.fixture
+def sesion(crear_usuario, login):
+    """Crea un usuario de prueba con el rol indicado e inicia sesión."""
+
+    def _iniciar(rol="encargado"):
+        crear_usuario("usuario_prueba", rol)
+        login("usuario_prueba")
+
+    return _iniciar
+
+
+@pytest.fixture
+def crear_acudiente(app):
+    def _crear(
+        numero="8-123-456",
+        nombres="María",
+        apellidos="Pérez",
+        fecha=date(1985, 5, 20),
+        tipo="cedula",
+    ):
+        with app.app_context():
+            acudiente = Acudiente(
+                tipo_documento=tipo,
+                numero_documento=numero,
+                nombres=nombres,
+                apellidos=apellidos,
+                fecha_nacimiento=fecha,
+                telefono_principal="6000-0000",
+            )
+            db.session.add(acudiente)
+            db.session.commit()
+            return acudiente.id
+
+    return _crear

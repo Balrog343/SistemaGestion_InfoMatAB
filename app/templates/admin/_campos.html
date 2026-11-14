@@ -1,0 +1,12 @@
+{% macro campo(f, clase="form-control", ayuda="") %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {% if f.errors %}
+    {{ f(class=clase ~ " is-invalid", **kwargs) }}
+  {% else %}
+    {{ f(class=clase, **kwargs) }}
+  {% endif %}
+  {% for error in f.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+  {% if ayuda %}<div class="form-text">{{ ayuda }}</div>{% endif %}
+</div>
+{% endmacro %}

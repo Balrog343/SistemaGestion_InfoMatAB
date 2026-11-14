@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_paginacion.html" import paginacion %}
+{% block titulo %}Acudientes{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Acudientes</h1>
+  <a class="btn btn-primary" href="{{ url_for('acudientes.nuevo') }}">Nuevo acudiente</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-12 col-md-8">
+    <input type="search" class="form-control" name="q" value="{{ texto }}"
+           placeholder="Buscar por nombre, apellido o documento">
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Buscar</button></div>
+  {% if texto %}
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="{{ url_for('acudientes.listar') }}">Limpiar</a></div>
+  {% endif %}
+</form>
+
+{% if resultado.items %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white">
+    <thead>
+      <tr><th>Documento</th><th>Nombre</th><th>Edad</th><th>Teléfono</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for a in resultado.items %}
+      <tr>
+        <td>{{ a.numero_documento }}</td>
+        <td>{{ a.apellidos }}, {{ a.nombres }}</td>
+        <td>{{ a.edad }}</td>
+        <td>{{ a.telefono_principal }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('acudientes.detalle', id_acudiente=a.id) }}">Ver</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small">{{ resultado.total }} resultado(s)</p>
+{{ paginacion(resultado, 'acudientes.listar', q=texto) }}
+{% else %}
+<div class="alert alert-info">No se encontraron acudientes.</div>
+{% endif %}
+{% endblock %}

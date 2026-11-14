@@ -8,6 +8,8 @@ from app.extensions import csrf, db, limiter, login_manager, migrate
 
 from app.models import Usuario
 
+from app.routes.acudientes import bp as acudientes_bp
+
 
 
 def create_app(nombre_config=None):
@@ -38,6 +40,7 @@ def create_app(nombre_config=None):
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(acudientes_bp)
 
     from flask import render_template
 
