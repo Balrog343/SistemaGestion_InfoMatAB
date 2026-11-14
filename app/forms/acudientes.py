@@ -2,7 +2,7 @@ import re
 from datetime import date
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectField, StringField, SubmitField
+from wtforms import DateField, SelectChoice, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length, Optional, ValidationError
 
 from app.services.acudientes import documento_existente
@@ -27,7 +27,7 @@ def validar_telefono(formulario, campo):
 class AcudienteForm(FlaskForm):
     tipo_documento = SelectField(
         "Tipo de documento",
-        choices=TIPOS_DOCUMENTO_ACUDIENTE,
+        choices=[SelectChoice(valor, texto) for valor, texto in TIPOS_DOCUMENTO_ACUDIENTE],
         validators=[DataRequired(message="Seleccione el tipo de documento.")],
     )
     numero_documento = StringField(
