@@ -21,6 +21,18 @@ def _aplicar_formulario(acudiente, form):
     acudiente.telefono_principal = form.telefono_principal.data
     acudiente.telefono_secundario = form.telefono_secundario.data or None
 
+def _destino_tras_crear(acudiente):
+    """Si se vino desde el flujo de estudiantes, continúa allí."""
+    siguiente = request.args.get("siguiente", "")
+    if siguiente == "estudiante":
+        return url_for("estudiantes.nuevo", acudiente=acudiente.id)
+    if siguiente.startswith("cambiar-") and siguiente[8:].isdigit():
+        return url_for(
+            "estudiantes.cambiar_acudiente",
+            id_estudiante=int(siguiente[8:]),
+            q=acudiente.numero_documento,
+        )
+    return url_for("acudientes.detalle", id_acudiente=acudiente.id)
 
 @bp.route("/")
 def listar():
@@ -44,7 +56,7 @@ def nuevo():
             flash("Ya existe un acudiente con ese documento.", "danger")
         else:
             flash("Acudiente registrado correctamente.", "success")
-            return redirect(url_for("acudientes.detalle", id_acudiente=acudiente.id))
+            return redirect(_destino_tras_crear(acudiente))
     return render_template(
         "admin/acudientes/formulario.html",
         form=form,

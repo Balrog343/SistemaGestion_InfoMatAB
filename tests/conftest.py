@@ -3,7 +3,8 @@ import pytest
 from app import create_app
 from app.extensions import db
 from datetime import date
-from app.models import Acudiente, Usuario
+from app.models import Acudiente, Estudiante, Usuario
+from tests.utilidades import fecha_hace
 
 CLAVE_VALIDA = "ClaveSegura2026"
 
@@ -105,5 +106,30 @@ def crear_acudiente(app):
             db.session.add(acudiente)
             db.session.commit()
             return acudiente.id
+
+    return _crear
+
+@pytest.fixture
+def crear_estudiante(app):
+    def _crear(
+        id_acudiente,
+        numero="E-8-1000",
+        nombres="Ana",
+        apellidos="Pérez",
+        fecha=None,
+        tipo="cedula_juvenil",
+    ):
+        with app.app_context():
+            estudiante = Estudiante(
+                tipo_documento=tipo,
+                numero_documento=numero,
+                nombres=nombres,
+                apellidos=apellidos,
+                fecha_nacimiento=fecha or fecha_hace(8),
+                id_acudiente=id_acudiente,
+            )
+            db.session.add(estudiante)
+            db.session.commit()
+            return estudiante.id
 
     return _crear

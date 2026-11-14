@@ -31,11 +31,16 @@
   </div>
 </div>
 
-<h2 class="h5">Estudiantes asociados</h2>
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Estudiantes asociados</h2>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('estudiantes.nuevo', acudiente=acudiente.id) }}">Agregar estudiante</a>
+</div>
 {% if acudiente.estudiantes %}
 <ul class="list-group">
   {% for e in acudiente.estudiantes %}
-  <li class="list-group-item">{{ e.apellidos }}, {{ e.nombres }}</li>
+  <li class="list-group-item">
+    <a href="{{ url_for('estudiantes.detalle', id_estudiante=e.id) }}">{{ e.apellidos }}, {{ e.nombres }}</a>
+  </li>
   {% endfor %}
 </ul>
 {% else %}
