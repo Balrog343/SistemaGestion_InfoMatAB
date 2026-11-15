@@ -13,8 +13,8 @@ from app.services.normalizacion import (
     normalizar_documento,
 )
 
-EDAD_MINIMA = 2
-EDAD_MAXIMA = 20
+EDAD_MINIMA = 3
+EDAD_MAXIMA = 15
 
 
 class EstudianteForm(FlaskForm):

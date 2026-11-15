@@ -129,7 +129,7 @@ def test_rechaza_fecha_futura(app, client, sesion, crear_acudiente):
     assert _contar(app) == 0
 
 
-@pytest.mark.parametrize("anios", [1, 30])
+@pytest.mark.parametrize("anios", [2, 16])
 def test_rechaza_edad_fuera_de_rango(app, client, sesion, crear_acudiente, anios):
     id_acudiente = crear_acudiente()
     sesion()
@@ -138,7 +138,7 @@ def test_rechaza_edad_fuera_de_rango(app, client, sesion, crear_acudiente, anios
         data=datos_validos(fecha_nacimiento=fecha_hace(anios).isoformat()),
     )
     assert respuesta.status_code == 200
-    assert "entre 2 y 20" in respuesta.get_data(as_text=True)
+    assert "entre 3 y 15" in respuesta.get_data(as_text=True)
     assert _contar(app) == 0
 
 
