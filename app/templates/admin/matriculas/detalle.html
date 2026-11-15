@@ -1,0 +1,60 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}Matrícula {{ matricula.anio }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Matrícula {{ matricula.anio }}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('matriculas.listar') }}">Volver</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('matriculas.editar', id_matricula=matricula.id) }}">Editar</a>
+    {% if current_user.es_administrador %}
+    <form method="post" action="{{ url_for('matriculas.eliminar', id_matricula=matricula.id) }}"
+          onsubmit="return confirm('¿Eliminar esta matrícula? Esta acción no se puede deshacer.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger" type="submit">Eliminar</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Estudiante</dt>
+      <dd class="col-sm-8">
+        <a href="{{ url_for('estudiantes.detalle', id_estudiante=matricula.estudiante.id) }}">{{ matricula.estudiante.nombre_completo }}</a>
+        ({{ matricula.estudiante.edad_en(matricula.fecha_matricula) }} años al matricularse)
+      </dd>
+      <dt class="col-sm-4">Documento</dt>
+      <dd class="col-sm-8">{{ matricula.estudiante.tipo_documento_texto }}: {{ matricula.estudiante.numero_documento }}</dd>
+      <dt class="col-sm-4">Acudiente actual</dt>
+      <dd class="col-sm-8">
+        <a href="{{ url_for('acudientes.detalle', id_acudiente=matricula.estudiante.acudiente.id) }}">{{ matricula.estudiante.acudiente.nombre_completo }}</a>
+      </dd>
+      <dt class="col-sm-4">Año lectivo</dt>
+      <dd class="col-sm-8">{{ matricula.anio }}</dd>
+      <dt class="col-sm-4">Nivel</dt>
+      <dd class="col-sm-8">{{ matricula.nivel.nombre }}</dd>
+      <dt class="col-sm-4">Fecha de matrícula</dt>
+      <dd class="col-sm-8">{{ matricula.fecha_matricula.strftime('%d/%m/%Y') }}</dd>
+      <dt class="col-sm-4">Estado de pago</dt>
+      <dd class="col-sm-8">
+        {% if matricula.estado_pago == 'pagado' %}
+          <span class="badge text-bg-success">Pagado</span>
+        {% else %}
+          <span class="badge text-bg-warning">Pago pendiente</span>
+        {% endif %}
+      </dd>
+      {% if matricula.estado_pago == 'pagado' %}
+      <dt class="col-sm-4">Número de recibo</dt>
+      <dd class="col-sm-8">{{ matricula.numero_recibo }}</dd>
+      <dt class="col-sm-4">Fecha de pago</dt>
+      <dd class="col-sm-8">{{ matricula.fecha_pago.strftime('%d/%m/%Y') }}</dd>
+      {% endif %}
+      <dt class="col-sm-4">Observaciones</dt>
+      <dd class="col-sm-8" style="white-space: pre-line;">{{ matricula.observaciones or "—" }}</dd>
+      <dt class="col-sm-4">Registrada por</dt>
+      <dd class="col-sm-8">{{ matricula.usuario.nombre_completo }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

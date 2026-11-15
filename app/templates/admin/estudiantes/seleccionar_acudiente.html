@@ -2,6 +2,7 @@
 {% from "admin/_paginacion.html" import paginacion %}
 {% block titulo %}Seleccionar acudiente{% endblock %}
 {% block contenido %}
+{% set despues = despues|default(none) %}
 {% if estudiante %}
   {% set accion = url_for('estudiantes.cambiar_acudiente', id_estudiante=estudiante.id) %}
   <h1 class="h3 mb-1">Cambiar acudiente</h1>
@@ -15,6 +16,7 @@
 {% endif %}
 
 <form class="row g-2 mb-3" method="get" action="{{ accion }}">
+  {% if despues %}<input type="hidden" name="despues" value="{{ despues }}">{% endif %}
   <div class="col-12 col-md-7">
     <input type="search" class="form-control" name="q" value="{{ texto }}"
            placeholder="Buscar por nombre, apellido o documento">
@@ -22,7 +24,7 @@
   <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Buscar</button></div>
   <div class="col-auto">
     <a class="btn btn-outline-secondary"
-       href="{{ url_for('acudientes.nuevo', siguiente=(('cambiar-' ~ estudiante.id) if estudiante else 'estudiante')) }}">
+       href="{{ url_for('acudientes.nuevo', siguiente=(('cambiar-' ~ estudiante.id) if estudiante else 'estudiante'), despues=despues) }}">
       Registrar nuevo acudiente
     </a>
   </div>
@@ -52,7 +54,7 @@
               </form>
             {% endif %}
           {% else %}
-            <a class="btn btn-sm btn-primary" href="{{ url_for('estudiantes.nuevo', acudiente=a.id) }}">Seleccionar</a>
+            <a class="btn btn-sm btn-primary" href="{{ url_for('estudiantes.nuevo', acudiente=a.id, despues=despues) }}">Seleccionar</a>
           {% endif %}
         </td>
       </tr>
@@ -64,7 +66,7 @@
 {% if estudiante %}
   {{ paginacion(resultado, 'estudiantes.cambiar_acudiente', q=texto, id_estudiante=estudiante.id) }}
 {% else %}
-  {{ paginacion(resultado, 'estudiantes.seleccionar_acudiente', q=texto) }}
+  {{ paginacion(resultado, 'estudiantes.seleccionar_acudiente', q=texto, despues=despues) }}
 {% endif %}
 {% else %}
 <div class="alert alert-info">No se encontraron acudientes. Puede registrar uno nuevo.</div>

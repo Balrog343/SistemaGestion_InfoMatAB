@@ -24,8 +24,9 @@ def _aplicar_formulario(acudiente, form):
 def _destino_tras_crear(acudiente):
     """Si se vino desde el flujo de estudiantes, continúa allí."""
     siguiente = request.args.get("siguiente", "")
+    despues = "matricula" if request.args.get("despues") == "matricula" else None
     if siguiente == "estudiante":
-        return url_for("estudiantes.nuevo", acudiente=acudiente.id)
+        return url_for("estudiantes.nuevo", acudiente=acudiente.id, despues=despues)
     if siguiente.startswith("cambiar-") and siguiente[8:].isdigit():
         return url_for(
             "estudiantes.cambiar_acudiente",

@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_campos.html" import campo %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <div class="fw-semibold">{{ estudiante.nombre_completo }}</div>
+        <div class="text-muted small">
+          {{ estudiante.tipo_documento_texto }}: {{ estudiante.numero_documento }} · {{ estudiante.edad }} años
+        </div>
+      </div>
+      <div class="text-md-end">
+        <div class="small text-muted">Acudiente</div>
+        <div>{{ estudiante.acudiente.nombre_completo }} ({{ estudiante.acudiente.numero_documento }})</div>
+      </div>
+    </div>
+    {% if ultima %}
+    <hr>
+    <div class="small text-muted">
+      Último nivel cursado: <strong>{{ ultima.nivel.nombre }}</strong> (año {{ ultima.anio }}).
+      Si el estudiante repite el grado, elija el mismo nivel.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row">
+        <div class="col-md-4">{{ campo(form.anio, clase="form-select") }}</div>
+        <div class="col-md-4">{{ campo(form.id_nivel, clase="form-select") }}</div>
+        <div class="col-md-4">{{ campo(form.fecha_matricula) }}</div>
+      </div>
+      {% if form.matricula_existente %}
+      <div class="alert alert-warning">
+        Ya existe esa matrícula:
+        <a href="{{ url_for('matriculas.detalle', id_matricula=form.matricula_existente.id) }}">ver la matrícula de {{ form.matricula_existente.anio }}</a>.
+      </div>
+      {% endif %}
+      <div class="row">
+        <div class="col-md-4">{{ campo(form.estado_pago, clase="form-select") }}</div>
+        <div class="col-md-4">{{ campo(form.numero_recibo, ayuda="Solo si el pago ya se realizó.", autocomplete="off") }}</div>
+        <div class="col-md-4">{{ campo(form.fecha_pago) }}</div>
+      </div>
+      {{ campo(form.observaciones, rows=3) }}
+      <div class="d-flex gap-2">
+        {{ form.guardar(class="btn btn-primary") }}
+        <a class="btn btn-outline-secondary" href="{{ cancelar }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var estado = document.getElementById("estado_pago");
+    var recibo = document.getElementById("numero_recibo");
+    var fechaPago = document.getElementById("fecha_pago");
+
+    function hoyLocal() {
+      var d = new Date();
+      var mes = ("0" + (d.getMonth() + 1)).slice(-2);
+      var dia = ("0" + d.getDate()).slice(-2);
+      return d.getFullYear() + "-" + mes + "-" + dia;
+    }
+
+    function actualizar() {
+      var pagado = estado.value === "pagado";
+      recibo.disabled = !pagado;
+      fechaPago.disabled = !pagado;
+      if (pagado && !fechaPago.value) {
+        fechaPago.value = hoyLocal();
+      }
+    }
+
+    estado.addEventListener("change", actualizar);
+    actualizar();
+  })();
+</script>
+{% endblock %}

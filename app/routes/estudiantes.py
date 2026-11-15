@@ -20,6 +20,9 @@ def _aplicar_formulario(estudiante, form):
     estudiante.apellidos = form.apellidos.data
     estudiante.fecha_nacimiento = form.fecha_nacimiento.data
 
+def _despues():
+    """Continuación del flujo: solo se acepta volver a la matrícula."""
+    return "matricula" if request.args.get("despues") == "matricula" else None
 
 @bp.route("/")
 def listar():
@@ -37,6 +40,7 @@ def seleccionar_acudiente():
     resultado = buscar_acudientes(texto, pagina)
     return render_template(
         "admin/estudiantes/seleccionar_acudiente.html",
+        despues=_despues(),
         resultado=resultado,
         texto=texto,
         estudiante=None,
@@ -52,6 +56,7 @@ def nuevo():
         return redirect(url_for("estudiantes.seleccionar_acudiente"))
 
     form = EstudianteForm()
+    despues = _despues()
     if form.validate_on_submit():
         estudiante = Estudiante(id_acudiente=acudiente.id)
         _aplicar_formulario(estudiante, form)
@@ -63,13 +68,15 @@ def nuevo():
             flash("Ya existe un estudiante con ese documento.", "danger")
         else:
             flash("Estudiante registrado correctamente.", "success")
+            if despues == "matricula":
+                return redirect(url_for("matriculas.nueva_para", id_estudiante=estudiante.id))
             return redirect(url_for("estudiantes.detalle", id_estudiante=estudiante.id))
     return render_template(
         "admin/estudiantes/formulario.html",
         form=form,
         titulo="Nuevo estudiante",
         acudiente=acudiente,
-        cambiar=url_for("estudiantes.seleccionar_acudiente"),
+        cambiar=url_for("estudiantes.seleccionar_acudiente", despues=despues),
         cancelar=url_for("estudiantes.listar"),
     )
 

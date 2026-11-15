@@ -6,6 +6,7 @@
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-secondary" href="{{ url_for('estudiantes.listar') }}">Volver</a>
     <a class="btn btn-outline-primary" href="{{ url_for('estudiantes.editar', id_estudiante=estudiante.id) }}">Editar</a>
+    <a class="btn btn-primary" href="{{ url_for('matriculas.nueva_para', id_estudiante=estudiante.id) }}">Nueva matrícula</a>
     {% if current_user.es_administrador %}
     <form method="post" action="{{ url_for('estudiantes.eliminar', id_estudiante=estudiante.id) }}"
           onsubmit="return confirm('¿Eliminar este estudiante? Esta acción no se puede deshacer.');">
@@ -49,13 +50,14 @@
 {% if estudiante.matriculas %}
 <div class="table-responsive">
   <table class="table bg-white align-middle">
-    <thead><tr><th>Año</th><th>Nivel</th><th>Estado de pago</th></tr></thead>
+    <thead><tr><th>Año</th><th>Nivel</th><th>Estado de pago</th><th></th></tr></thead>
     <tbody>
       {% for m in estudiante.matriculas|sort(attribute='anio', reverse=True) %}
       <tr>
         <td>{{ m.anio }}</td>
         <td>{{ m.nivel.nombre }}</td>
         <td>{{ 'Pagado' if m.estado_pago == 'pagado' else 'Pago pendiente' }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('matriculas.detalle', id_matricula=m.id) }}">Ver</a></td>
       </tr>
       {% endfor %}
     </tbody>

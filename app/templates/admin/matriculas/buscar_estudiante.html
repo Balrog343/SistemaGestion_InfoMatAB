@@ -1,0 +1,48 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_paginacion.html" import paginacion %}
+{% block titulo %}Nueva matrícula{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Nueva matrícula</h1>
+<p class="text-muted">Paso 1 de 2: busque al estudiante por su cédula (o por su nombre).</p>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-12 col-md-8">
+    <input type="search" class="form-control" name="q" value="{{ texto }}"
+           placeholder="Cédula, nombre o apellido del estudiante" autofocus>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit">Buscar</button></div>
+</form>
+
+{% if resultado is not none %}
+  {% if resultado.items %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+      <thead><tr><th>Documento</th><th>Nombre</th><th>Edad</th><th>Acudiente</th><th></th></tr></thead>
+      <tbody>
+        {% for e in resultado.items %}
+        <tr>
+          <td>{{ e.numero_documento }}</td>
+          <td>{{ e.apellidos }}, {{ e.nombres }}</td>
+          <td>{{ e.edad }}</td>
+          <td>{{ e.acudiente.nombre_completo }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-primary" href="{{ url_for('matriculas.nueva_para', id_estudiante=e.id) }}">Matricular</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginacion(resultado, 'matriculas.buscar_estudiante', q=texto) }}
+  {% else %}
+  <div class="alert alert-info">No se encontró ningún estudiante con ese dato.</div>
+  {% endif %}
+{% endif %}
+
+<div class="card shadow-sm mt-4">
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>¿El estudiante aún no está registrado?</span>
+    <a class="btn btn-outline-primary" href="{{ url_for('estudiantes.seleccionar_acudiente', despues='matricula') }}">Registrar estudiante nuevo</a>
+  </div>
+</div>
+{% endblock %}

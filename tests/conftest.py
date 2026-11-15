@@ -3,8 +3,11 @@ import pytest
 from app import create_app
 from app.extensions import db
 from datetime import date
-from app.models import Acudiente, Estudiante, Usuario
+from app.models import Acudiente, Estudiante, Matricula, Nivel, Usuario
 from tests.utilidades import fecha_hace
+from sqlalchemy import select
+
+
 
 CLAVE_VALIDA = "ClaveSegura2026"
 
@@ -131,5 +134,63 @@ def crear_estudiante(app):
             db.session.add(estudiante)
             db.session.commit()
             return estudiante.id
+
+    return _crear
+
+
+@pytest.fixture
+def crear_niveles(app):
+    """Crea los 8 niveles y devuelve sus ids en orden (índice 0 = Pre-Jardín)."""
+    nombres = [
+        "Pre-Jardín", "Jardín", "Primer Grado", "Segundo Grado",
+        "Tercer Grado", "Cuarto Grado", "Quinto Grado", "Sexto Grado",
+    ]
+    with app.app_context():
+        ids = []
+        for orden, nombre in enumerate(nombres, start=1):
+            nivel = Nivel(nombre=nombre, orden=orden)
+            db.session.add(nivel)
+            db.session.flush()
+            ids.append(nivel.id)
+        db.session.commit()
+    return ids
+
+
+@pytest.fixture
+def crear_matricula(app):
+    def _crear(
+        id_estudiante,
+        id_nivel,
+        anio=None,
+        estado="pendiente",
+        recibo=None,
+        fecha_pago=None,
+        observaciones=None,
+    ):
+        with app.app_context():
+            usuario = db.session.scalar(
+                select(Usuario).where(Usuario.nombre_usuario == "registrador")
+            )
+            if usuario is None:
+                usuario = Usuario(
+                    nombre_usuario="registrador", nombre_completo="Registrador", rol="encargado"
+                )
+                usuario.establecer_password(CLAVE_VALIDA)
+                db.session.add(usuario)
+                db.session.flush()
+            matricula = Matricula(
+                id_estudiante=id_estudiante,
+                anio=anio or date.today().year,
+                id_nivel=id_nivel,
+                id_usuario=usuario.id,
+                fecha_matricula=date.today(),
+                estado_pago=estado,
+                fecha_pago=fecha_pago,
+                numero_recibo=recibo,
+                observaciones=observaciones,
+            )
+            db.session.add(matricula)
+            db.session.commit()
+            return matricula.id
 
     return _crear
