@@ -5,11 +5,17 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.forms.matriculas import MatriculaForm
-from app.models import Estudiante, Matricula
+from app.models import Estudiante, Matricula, Nivel
 from app.routes.comunes import proteger_panel
 from app.services.estudiantes import buscar_estudiantes
 from app.services.matriculas import ultima_matricula
 from app.services.permisos import rol_requerido
+from app.services.consulta_matriculas import (
+    ESTADOS,
+    ORDENES,
+    anios_disponibles,
+    buscar_matriculas,
+)
 
 bp = Blueprint("matriculas", __name__, url_prefix="/admin/matriculas")
 proteger_panel(bp)
@@ -38,14 +44,57 @@ def _aplicar_formulario(matricula, form):
 
 @bp.route("/")
 def listar():
+    filtros = {
+        "q": request.args.get("q", "").strip(),
+        "anio": request.args.get("anio", type=int),
+        "id_nivel": request.args.get("nivel", type=int),
+        "estado_pago": request.args.get("estado", ""),
+        "recibo": request.args.get("recibo", "").strip(),
+    }
+    if filtros["estado_pago"] not in ESTADOS:
+        filtros["estado_pago"] = ""
+
+    orden = request.args.get("orden", "")
+    direccion = request.args.get("direccion", "")
+    if orden not in ORDENES:
+        orden, direccion = "anio", "desc"
+    elif direccion not in ("asc", "desc"):
+        direccion = "desc" if orden == "anio" else "asc"
+
     pagina = request.args.get("page", 1, type=int)
-    consulta = (
-        select(Matricula)
-        .join(Matricula.estudiante)
-        .order_by(Matricula.anio.desc(), Estudiante.apellidos, Estudiante.nombres)
+    resultado = buscar_matriculas(filtros, orden, direccion, pagina)
+
+    # Parámetros que se conservan al ordenar, paginar o volver a filtrar.
+    activos = {
+        "q": filtros["q"],
+        "anio": filtros["anio"],
+        "nivel": filtros["id_nivel"],
+        "estado": filtros["estado_pago"],
+        "recibo": filtros["recibo"],
+    }
+    activos = {clave: valor for clave, valor in activos.items() if valor not in (None, "")}
+
+    enlaces_orden = {}
+    for columna in ORDENES:
+        nuevo = "desc" if (orden == columna and direccion == "asc") else "asc"
+        enlaces_orden[columna] = {
+            "url": url_for("matriculas.listar", **activos, orden=columna, direccion=nuevo),
+            "flecha": ("▲" if direccion == "asc" else "▼") if orden == columna else "",
+        }
+
+    niveles = db.session.scalars(
+        select(Nivel).where(Nivel.activo.is_(True)).order_by(Nivel.orden)
+    ).all()
+    return render_template(
+        "admin/matriculas/lista.html",
+        resultado=resultado,
+        filtros=filtros,
+        parametros={**activos, "orden": orden, "direccion": direccion},
+        enlaces_orden=enlaces_orden,
+        niveles=niveles,
+        anios=anios_disponibles(),
+        hay_filtros=bool(activos),
     )
-    resultado = db.paginate(consulta, page=pagina, per_page=15, error_out=False)
-    return render_template("admin/matriculas/lista.html", resultado=resultado)
 
 
 @bp.route("/nueva")

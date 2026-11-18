@@ -4,21 +4,83 @@
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h3 mb-0">Matrículas</h1>
-  <a class="btn btn-primary" href="{{ url_for('matriculas.buscar_estudiante') }}">Nueva matrícula</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-warning" href="{{ url_for('matriculas.listar', estado='pendiente') }}">Ver pendientes de pago</a>
+    <a class="btn btn-primary" href="{{ url_for('matriculas.buscar_estudiante') }}">Nueva matrícula</a>
+  </div>
 </div>
+
+<form class="card card-body shadow-sm mb-3" method="get">
+  <input type="hidden" name="orden" value="{{ parametros.orden }}">
+  <input type="hidden" name="direccion" value="{{ parametros.direccion }}">
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="q">Cédula o nombre</label>
+      <input type="search" class="form-control" id="q" name="q" value="{{ filtros.q }}"
+             placeholder="Cédula, nombres o apellidos">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="anio">Año</label>
+      <select class="form-select" id="anio" name="anio">
+        <option value="">Todos</option>
+        {% for a in anios %}
+        <option value="{{ a }}" {{ 'selected' if filtros.anio == a }}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="nivel">Nivel</label>
+      <select class="form-select" id="nivel" name="nivel">
+        <option value="">Todos</option>
+        {% for n in niveles %}
+        <option value="{{ n.id }}" {{ 'selected' if filtros.id_nivel == n.id }}>{{ n.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="estado">Estado de pago</label>
+      <select class="form-select" id="estado" name="estado">
+        <option value="">Todos</option>
+        <option value="pendiente" {{ 'selected' if filtros.estado_pago == 'pendiente' }}>Pago pendiente</option>
+        <option value="pagado" {{ 'selected' if filtros.estado_pago == 'pagado' }}>Pagado</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="recibo">N.º de recibo</label>
+      <input type="text" class="form-control" id="recibo" name="recibo" value="{{ filtros.recibo }}" autocomplete="off">
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+    {% if hay_filtros %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('matriculas.listar') }}">Limpiar filtros</a>
+    {% endif %}
+  </div>
+</form>
 
 {% if resultado.items %}
 <div class="table-responsive">
   <table class="table table-hover align-middle bg-white">
     <thead>
-      <tr><th>Año</th><th>Estudiante</th><th>Nivel</th><th>Pago</th><th>Recibo</th><th></th></tr>
+      <tr>
+        <th><a class="text-decoration-none text-reset" href="{{ enlaces_orden['anio'].url }}">Año {{ enlaces_orden['anio'].flecha }}</a></th>
+        <th><a class="text-decoration-none text-reset" href="{{ enlaces_orden['estudiante'].url }}">Estudiante {{ enlaces_orden['estudiante'].flecha }}</a></th>
+        <th>Documento</th>
+        <th><a class="text-decoration-none text-reset" href="{{ enlaces_orden['nivel'].url }}">Nivel {{ enlaces_orden['nivel'].flecha }}</a></th>
+        <th><a class="text-decoration-none text-reset" href="{{ enlaces_orden['fecha'].url }}">Fecha {{ enlaces_orden['fecha'].flecha }}</a></th>
+        <th><a class="text-decoration-none text-reset" href="{{ enlaces_orden['pago'].url }}">Pago {{ enlaces_orden['pago'].flecha }}</a></th>
+        <th>Recibo</th>
+        <th></th>
+      </tr>
     </thead>
     <tbody>
       {% for m in resultado.items %}
       <tr>
         <td>{{ m.anio }}</td>
         <td>{{ m.estudiante.apellidos }}, {{ m.estudiante.nombres }}</td>
+        <td>{{ m.estudiante.numero_documento }}</td>
         <td>{{ m.nivel.nombre }}</td>
+        <td>{{ m.fecha_matricula.strftime('%d/%m/%Y') }}</td>
         <td>
           {% if m.estado_pago == 'pagado' %}
             <span class="badge text-bg-success">Pagado</span>
@@ -36,7 +98,9 @@
   </table>
 </div>
 <p class="text-muted small">{{ resultado.total }} matrícula(s)</p>
-{{ paginacion(resultado, 'matriculas.listar') }}
+{{ paginacion(resultado, 'matriculas.listar', **parametros) }}
+{% elif hay_filtros %}
+<div class="alert alert-info">No se encontraron matrículas con esos filtros.</div>
 {% else %}
 <div class="alert alert-info">Aún no hay matrículas registradas.</div>
 {% endif %}
