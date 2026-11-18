@@ -1,7 +1,134 @@
 {% extends "admin/base_admin.html" %}
 {% block titulo %}Panel principal{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-3">Panel principal</h1>
-<p>Bienvenido(a), {{ current_user.nombre_completo }}.</p>
-<p class="text-muted">Los indicadores y accesos rápidos se agregarán en los siguientes sprints.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Panel principal</h1>
+    <p class="text-muted mb-0">Bienvenido(a), {{ current_user.nombre_completo }}.</p>
+  </div>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <label class="form-label mb-0" for="anio">Año lectivo</label>
+    <select class="form-select w-auto" id="anio" name="anio" onchange="this.form.submit()">
+      {% for a in anios %}
+      <option value="{{ a }}" {{ 'selected' if a == anio }}>{{ a }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button class="btn btn-outline-primary btn-sm" type="submit">Ver</button></noscript>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <a class="text-decoration-none text-reset" href="{{ url_for('matriculas.listar', anio=anio) }}">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small">Matrículas {{ anio }}</div>
+          <div class="display-6" id="indicador-matriculas">{{ total }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="text-decoration-none text-reset" href="{{ url_for('matriculas.listar', anio=anio, estado='pagado') }}">
+      <div class="card shadow-sm h-100 border-success">
+        <div class="card-body">
+          <div class="text-muted small">Pagadas</div>
+          <div class="display-6 text-success" id="indicador-pagadas">{{ pagadas }}</div>
+          {% if total %}<div class="text-muted small">{{ (pagadas * 100 / total)|round|int }} % del total</div>{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="text-decoration-none text-reset" href="{{ url_for('matriculas.listar', anio=anio, estado='pendiente') }}">
+      <div class="card shadow-sm h-100 border-warning">
+        <div class="card-body">
+          <div class="text-muted small">Pagos pendientes</div>
+          <div class="display-6 text-warning-emphasis" id="indicador-pendientes">{{ pendientes }}</div>
+          {% if total %}<div class="text-muted small">{{ (pendientes * 100 / total)|round|int }} % del total</div>{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="text-decoration-none text-reset" href="{{ url_for('estudiantes.listar') }}">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small">Estudiantes registrados</div>
+          <div class="display-6" id="indicador-estudiantes">{{ estudiantes }}</div>
+          <div class="text-muted small">en todo el sistema</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+    <span class="fw-semibold me-2">Accesos rápidos</span>
+    <a class="btn btn-primary" href="{{ url_for('matriculas.buscar_estudiante') }}">Nueva matrícula</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('estudiantes.seleccionar_acudiente') }}">Registrar estudiante</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('acudientes.nuevo') }}">Registrar acudiente</a>
+    <a class="btn btn-outline-warning" href="{{ url_for('matriculas.listar', anio=anio, estado='pendiente') }}">Ver pendientes de pago</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Matrículas por nivel ({{ anio }})</h2>
+        {% for nombre, cantidad in por_nivel %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small">
+            <span>{{ nombre }}</span><span class="fw-semibold">{{ cantidad }}</span>
+          </div>
+          {% set porcentaje = (cantidad * 100 / maximo_nivel)|round|int if maximo_nivel else 0 %}
+          <div class="progress" role="progressbar" aria-label="{{ nombre }}"
+               aria-valuenow="{{ cantidad }}" aria-valuemin="0" aria-valuemax="{{ maximo_nivel }}">
+            <div class="progress-bar" style="width: {{ porcentaje }}%"></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay niveles configurados.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Matrículas recientes ({{ anio }})</h2>
+        {% if recientes %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Estudiante</th><th>Nivel</th><th>Pago</th><th>Fecha</th><th></th></tr></thead>
+            <tbody>
+              {% for m in recientes %}
+              <tr>
+                <td>{{ m.estudiante.apellidos }}, {{ m.estudiante.nombres }}</td>
+                <td>{{ m.nivel.nombre }}</td>
+                <td>
+                  {% if m.estado_pago == 'pagado' %}
+                    <span class="badge text-bg-success">Pagado</span>
+                  {% else %}
+                    <span class="badge text-bg-warning">Pendiente</span>
+                  {% endif %}
+                </td>
+                <td>{{ m.fecha_matricula.strftime('%d/%m/%Y') }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matriculas.detalle', id_matricula=m.id) }}">Ver</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Aún no hay matrículas en {{ anio }}.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
