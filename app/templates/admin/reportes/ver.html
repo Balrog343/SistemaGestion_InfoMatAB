@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}{{ reporte.titulo }}{% endblock %}
+{% block contenido %}
+<style>
+  @media print {
+    nav, .no-imprimir, .alert { display: none !important; }
+    body { background: #fff !important; }
+    .table { font-size: 11px; }
+  }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-imprimir">
+  <a class="btn btn-outline-secondary" href="{{ url_for('reportes.indice') }}">Volver a reportes</a>
+  <button class="btn btn-outline-primary" type="button" onclick="window.print()">Imprimir</button>
+</div>
+
+<h1 class="h4 mb-1">{{ reporte.titulo }}</h1>
+<p class="text-muted small">Generado el {{ generado.strftime('%d/%m/%Y a las %H:%M') }}</p>
+
+<dl class="row small mb-3">
+  {% for etiqueta, valor in reporte.filtros_texto() %}
+  <dt class="col-sm-3 col-md-2">{{ etiqueta }}</dt>
+  <dd class="col-sm-9 col-md-10 mb-1">{{ valor }}</dd>
+  {% endfor %}
+</dl>
+
+{% set alineacion = {'left': '', 'center': 'text-center', 'right': 'text-end'} %}
+{% if reporte.filas %}
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle bg-white">
+    <thead>
+      <tr>
+        {% for columna in reporte.columnas %}
+        <th class="{{ alineacion[reporte.alineaciones[loop.index0]] }}">{{ columna }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila in reporte.filas_texto() %}
+      <tr>
+        {% for valor in fila %}
+        <td class="{{ alineacion[reporte.alineaciones[loop.index0]] }}">{{ valor }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% if reporte.fila_total_texto() %}
+    <tfoot>
+      <tr class="fw-bold">
+        {% for valor in reporte.fila_total_texto() %}
+        <td class="{{ alineacion[reporte.alineaciones[loop.index0]] }}">{{ valor }}</td>
+        {% endfor %}
+      </tr>
+    </tfoot>
+    {% endif %}
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No hay registros para los criterios elegidos.</div>
+{% endif %}
+
+<ul class="list-unstyled mb-2">
+  {% for etiqueta, valor in reporte.resumen_texto() %}
+  <li><strong>{{ etiqueta }}:</strong> {{ valor }}</li>
+  {% endfor %}
+</ul>
+{% for nota in reporte.notas %}
+<p class="text-muted small mb-1">{{ nota }}</p>
+{% endfor %}
+{% endblock %}

@@ -14,6 +14,8 @@ from app.routes.estudiantes import bp as estudiantes_bp
 
 from app.routes.matriculas import bp as matriculas_bp
 
+from app.routes.reportes import bp as reportes_bp
+
 
 
 def create_app(nombre_config=None):
@@ -47,6 +49,7 @@ def create_app(nombre_config=None):
     app.register_blueprint(acudientes_bp)
     app.register_blueprint(estudiantes_bp)
     app.register_blueprint(matriculas_bp)
+    app.register_blueprint(reportes_bp)
 
     from flask import render_template
 
