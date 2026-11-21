@@ -23,6 +23,7 @@ def create_app(nombre_config=None):
 
     app = Flask(__name__)
     app.config.from_object(CONFIGURACIONES[nombre_config])
+    app.config["ENTORNO"] = nombre_config
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -71,5 +72,9 @@ def create_app(nombre_config=None):
     from app.commands import registrar_comandos
 
     registrar_comandos(app)
+
+    @app.context_processor
+    def datos_institucion():
+        return {"institucion": app.config["INSTITUCION_NOMBRE"]}
 
     return app

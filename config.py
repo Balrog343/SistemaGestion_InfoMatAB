@@ -31,6 +31,9 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB (imágenes de publicaciones)
     RATELIMIT_STORAGE_URI = "memory://"
+    INSTITUCION_NOMBRE = os.environ.get(
+        "INSTITUCION_NOMBRE", "Centro Educativo Básico General Aguas Blancas"
+    ) 
 
 
 class DevelopmentConfig(Config):
