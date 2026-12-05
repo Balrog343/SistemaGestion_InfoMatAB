@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}Publicaciones{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Publicaciones</h1>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('publicaciones.nueva') }}">Nueva publicación</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Imagen</th><th>Título</th><th>Estado</th><th>Publicada el</th><th class="text-end">Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in publicaciones %}
+        <tr>
+          <td><img src="{{ url_for('publicaciones.imagen', id_publicacion=p.id) }}" alt="" width="72" class="rounded"></td>
+          <td class="fw-semibold">{{ p.titulo }}</td>
+          <td>
+            {% if p.estado == 'publicada' %}<span class="badge text-bg-success">Publicada</span>
+            {% else %}<span class="badge text-bg-secondary">Borrador</span>{% endif %}
+          </td>
+          <td class="text-muted">{{ p.fecha_publicacion.strftime('%d/%m/%Y') if p.fecha_publicacion else '—' }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a class="btn btn-outline-primary btn-sm" href="{{ url_for('publicaciones.editar', id_publicacion=p.id) }}">Editar</a>
+              <form method="post" action="{{ url_for('publicaciones.estado', id_publicacion=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">
+                  {{ 'Pasar a borrador' if p.estado == 'publicada' else 'Publicar' }}
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('publicaciones.eliminar', id_publicacion=p.id) }}"
+                    onsubmit="return confirm('¿Eliminar esta publicación? No se puede deshacer.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Todavía no hay publicaciones.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

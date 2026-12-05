@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}{{ 'Editar publicación' if publicacion else 'Nueva publicación' }}{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">{{ 'Editar publicación' if publicacion else 'Nueva publicación' }}</h1>
+
+<form method="post" enctype="multipart/form-data" class="card shadow-sm" novalidate>
+  <div class="card-body">
+    {{ form.csrf_token }}
+
+    <div class="mb-3">
+      {{ form.titulo.label(class="form-label") }}
+      {{ form.titulo(class="form-control" ~ (" is-invalid" if form.titulo.errors else ""), maxlength=150) }}
+      {% for error in form.titulo.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.imagen.label(class="form-label") }}
+      {% if publicacion %}
+        <div class="mb-2">
+          <img src="{{ url_for('publicaciones.imagen', id_publicacion=publicacion.id) }}" alt="" class="rounded" style="max-height: 160px;">
+        </div>
+      {% endif %}
+      {{ form.imagen(class="form-control" ~ (" is-invalid" if form.imagen.errors else ""), accept=".jpg,.jpeg,.png,.webp") }}
+      {% for error in form.imagen.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+      <div class="form-text">
+        JPG, PNG o WebP, máximo 5 MB.
+        {% if publicacion %}Deja el campo vacío para conservar la imagen actual.{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex flex-wrap gap-2">
+    {{ form.publicar(class="btn btn-primary") }}
+    {{ form.borrador(class="btn btn-outline-primary") }}
+    <a class="btn btn-outline-secondary" href="{{ url_for('publicaciones.listar') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

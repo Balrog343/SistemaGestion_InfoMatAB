@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block titulo %}Editar sección{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Editar sección</h1>
+
+<form method="post" class="card shadow-sm" novalidate>
+  <div class="card-body">
+    {{ form.csrf_token }}
+
+    <div class="mb-3">
+      {{ form.titulo.label(class="form-label") }}
+      {{ form.titulo(class="form-control" ~ (" is-invalid" if form.titulo.errors else ""), maxlength=150) }}
+      {% for error in form.titulo.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.contenido.label(class="form-label") }}
+      {{ form.contenido(class="form-control" ~ (" is-invalid" if form.contenido.errors else ""), rows=8, maxlength=2000) }}
+      {% for error in form.contenido.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+      <div class="form-text">Texto sin formato. Los saltos de línea se respetan al mostrarlo. Máximo 2000 caracteres.</div>
+    </div>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Guardar cambios</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('institucional.listar') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

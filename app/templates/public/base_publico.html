@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ config.INSTITUCION_NOMBRE }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/publico.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <a class="marca" href="{{ url_for('public.inicio') }}">
+        <span class="insignia" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 4L6 12v10c0 8 6 14 14 16 8-2 14-8 14-16V12L20 4z" stroke="#c8902a" stroke-width="2"/>
+            <text x="20" y="25" text-anchor="middle" fill="#c8902a" font-size="11" font-weight="bold" font-family="serif">AB</text>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <strong>{{ config.INSTITUCION_NOMBRE }}</strong>
+          <span>Coclé · Panamá</span>
+        </span>
+      </a>
+      <button class="menu-btn" type="button" aria-label="Mostrar menú" aria-expanded="false" aria-controls="menu-principal">&#9776;</button>
+      <nav class="menu" id="menu-principal" aria-label="Principal">
+        <a href="{{ url_for('public.inicio') }}#mision">Misión y visión</a>
+        <a href="{{ url_for('public.inicio') }}#noticias">Noticias</a>
+        <a href="{{ url_for('public.inicio') }}#instalaciones">Instalaciones</a>
+        <a href="{{ url_for('public.inicio') }}#informacion">Información</a>
+        <a class="menu-acceso" href="{{ url_for('auth.login') }}">Acceso al sistema</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block contenido_publico %}{% endblock %}
+  </main>
+
+  {% set contacto = info.get('contacto') if info else none %}
+  <footer class="pie">
+    <div class="pie-grid">
+      <div>
+        <h2>{{ config.INSTITUCION_NOMBRE }}</h2>
+        <p>Penonomé, Coclé, Panamá</p>
+      </div>
+      <div>
+        <h4>Enlaces</h4>
+        <ul>
+          <li><a href="{{ url_for('public.inicio') }}#mision">Misión y visión</a></li>
+          <li><a href="{{ url_for('public.inicio') }}#noticias">Noticias y eventos</a></li>
+          <li><a href="{{ url_for('public.inicio') }}#instalaciones">Instalaciones</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Acceso al sistema</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>{{ contacto.titulo if contacto else 'Contacto' }}</h4>
+        {% if contacto %}
+          <p class="texto-contacto">{{ contacto.contenido }}</p>
+        {% endif %}
+      </div>
+    </div>
+    <p class="pie-fin">{{ config.INSTITUCION_NOMBRE }}</p>
+  </footer>
+
+  <dialog class="visor" id="visor" aria-label="Imagen ampliada">
+    <button class="visor-btn visor-cerrar" type="button" aria-label="Cerrar">&times;</button>
+    <button class="visor-btn visor-prev" type="button" aria-label="Imagen anterior">&#8249;</button>
+    <img id="visor-img" alt="">
+    <p id="visor-leyenda" hidden></p>
+    <button class="visor-btn visor-next" type="button" aria-label="Imagen siguiente">&#8250;</button>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/publico.js') }}" defer></script>
+</body>
+</html>

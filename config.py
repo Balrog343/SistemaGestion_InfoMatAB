@@ -29,7 +29,7 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
-    MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB (imágenes de publicaciones)
+    MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # 6 MB: 5 MB de imagen + campos del formulario   
     RATELIMIT_STORAGE_URI = "memory://"
     INSTITUCION_NOMBRE = os.environ.get(
         "INSTITUCION_NOMBRE", "Centro Educativo Básico General Aguas Blancas"

@@ -1,6 +1,96 @@
-{% extends "base.html" %}
-{% block contenido %}
-<h1>Sistema de Matrícula - Aguas Blancas</h1>
-<p>Estructura base funcionando.</p>
-<a class="btn btn-primary" href="{{ url_for('auth.login') }}">Acceso administrativo</a>
+{% extends "public/base_publico.html" %}
+
+{% block contenido_publico %}
+
+<section id="mision" class="seccion">
+  <div class="contenedor">
+    <h2 class="titulo-seccion">Misión y Visión</h2>
+    <div class="divisor"></div>
+    <div class="dos-columnas">
+      <article class="bloque">
+        <h3>Misión</h3>
+        <p>El Centro Educativo Básico General, Aguas Blancas, tiene como meta principal preparar a estudiantes con técnicas y métodos activos basados en un aprendizaje por competencia y de forma significativa con lo cual le permita enfrentar los nuevos retos sociales, tecnológicos y científicos en su nueva etapa educativa de una educación pre-media y media que le exige un mayor grado de responsabilidad y participación en el proceso de enseñanza aprendizaje.</p>
+      </article>
+      <article class="bloque">
+        <h3>Visión</h3>
+        <p>La visión de nuestro centro educativo es convertirse en un centro unigrado, con la aplicación de las mejores técnicas y métodos de estudio utilizando adecuadamente la tecnología y el recurso disponible, con el propósito de hacer de los egresados personas participativas de una formación actualizada y de calidad, apoyados en los valores éticos, cívicos, morales y espirituales, para un mayor desempeño dentro de la sociedad y de esta forma contribuir al desarrollo social y económica dentro de su comunidad y por ende del país.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="noticias" class="seccion seccion-alt">
+  <div class="contenedor">
+    <h2 class="titulo-seccion">Noticias y eventos</h2>
+    <div class="divisor"></div>
+    {% if publicaciones %}
+    <div class="carrusel" data-carrusel>
+      <button class="carrusel-btn carrusel-prev" type="button" aria-label="Noticia anterior">&#8249;</button>
+      <div class="carrusel-pista" tabindex="0" role="region" aria-label="Noticias y eventos">
+        {% for p in publicaciones %}
+        <article class="carrusel-item tarjeta">
+          <button type="button" class="ampliar" data-ampliar data-leyenda="{{ p.titulo }}" aria-label="Ampliar imagen: {{ p.titulo }}">
+            <img src="{{ url_for('public.imagen_publicacion', nombre=p.imagen) }}" alt="{{ p.titulo }}" loading="lazy">
+          </button>
+          <div class="tarjeta-cuerpo">
+            {% if p.fecha_publicacion %}<p class="tarjeta-fecha">{{ p.fecha_publicacion.strftime('%d/%m/%Y') }}</p>{% endif %}
+            <h3>{{ p.titulo }}</h3>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <button class="carrusel-btn carrusel-next" type="button" aria-label="Noticia siguiente">&#8250;</button>
+    </div>
+    {% else %}
+      <p class="aviso-vacio">Pronto compartiremos novedades.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section id="instalaciones" class="seccion">
+  <div class="contenedor">
+    <h2 class="titulo-seccion">Nuestras instalaciones</h2>
+    <div class="divisor"></div>
+    {# Las fotos están en app/static/img/instalaciones/. Cambia el texto de cada una por lo que muestra. #}
+    {% set instalaciones = [
+      ("1.jpg", "Instalaciones del centro educativo, foto 1"),
+      ("2.jpg", "Instalaciones del centro educativo, foto 2"),
+      ("3.jpg", "Instalaciones del centro educativo, foto 3"),
+    ] %}
+    <div class="carrusel" data-carrusel>
+      <button class="carrusel-btn carrusel-prev" type="button" aria-label="Foto anterior">&#8249;</button>
+      <div class="carrusel-pista" tabindex="0" role="region" aria-label="Fotos de las instalaciones">
+        {% for archivo, descripcion in instalaciones %}
+        <figure class="carrusel-item foto">
+          <button type="button" class="ampliar" data-ampliar aria-label="Ampliar imagen: {{ descripcion }}">
+            <img src="{{ url_for('static', filename='img/instalaciones/' ~ archivo) }}" alt="{{ descripcion }}" loading="lazy">
+          </button>
+        </figure>
+        {% endfor %}
+      </div>
+      <button class="carrusel-btn carrusel-next" type="button" aria-label="Foto siguiente">&#8250;</button>
+    </div>
+  </div>
+</section>
+
+{% if info.get('requisitos_matricula') or info.get('informacion_general') %}
+<section id="informacion" class="seccion seccion-alt">
+  <div class="contenedor">
+    <h2 class="titulo-seccion">Información para las familias</h2>
+    <div class="divisor"></div>
+    <div class="dos-columnas">
+      {% for clave in ['requisitos_matricula', 'informacion_general'] %}
+        {% set seccion = info.get(clave) %}
+        {% if seccion %}
+        <article class="bloque">
+          <h3>{{ seccion.titulo }}</h3>
+          <p>{{ seccion.contenido }}</p>
+        </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 {% endblock %}

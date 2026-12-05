@@ -16,7 +16,9 @@ from app.routes.matriculas import bp as matriculas_bp
 
 from app.routes.reportes import bp as reportes_bp
 
+from app.routes.institucional import bp as institucional_bp
 
+from app.routes.publicaciones import bp as publicaciones_bp
 
 def create_app(nombre_config=None):
     nombre_config = nombre_config or os.environ.get("FLASK_CONFIG", "development")
@@ -51,6 +53,9 @@ def create_app(nombre_config=None):
     app.register_blueprint(estudiantes_bp)
     app.register_blueprint(matriculas_bp)
     app.register_blueprint(reportes_bp)
+    app.register_blueprint(institucional_bp)
+    app.register_blueprint(publicaciones_bp)    
+
 
     from flask import render_template
 
