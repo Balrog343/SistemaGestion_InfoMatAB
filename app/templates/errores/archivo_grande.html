@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Archivo demasiado pesado{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <h1 class="h3 mb-3">El archivo es demasiado pesado</h1>
+  <p class="text-muted mb-4">
+    La imagen supera el tamaño máximo permitido (5 MB).
+    Elige una imagen más liviana e inténtalo de nuevo.
+  </p>
+  <button class="btn btn-primary" type="button" onclick="history.back()">Volver</button>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models import Usuario
 from app.services.seguridad import validar_password
+from flask import url_for
 
 CLAVE_INCORRECTA = "ClaveIncorrecta99"
 
@@ -183,3 +184,20 @@ def test_contrasena_se_guarda_como_hash(app, crear_usuario, clave_valida):
 )
 def test_validacion_de_contrasenas(clave, valida):
     assert (validar_password(clave) == []) is valida
+
+def _inicio_del_panel(client):
+    with client.application.test_request_context():
+        ruta = url_for("admin.dashboard")
+    return client.get(ruta).get_data(as_text=True)
+
+
+def test_el_menu_muestra_directora_para_el_administrador(client, sesion):
+    sesion("administrador")
+    html = _inicio_del_panel(client)
+    assert '<span class="navbar-text me-3">Directora</span>' in html
+
+
+def test_el_menu_muestra_encargado_para_el_encargado(client, sesion):
+    sesion("encargado")
+    html = _inicio_del_panel(client)
+    assert '<span class="navbar-text me-3">Encargado</span>' in html

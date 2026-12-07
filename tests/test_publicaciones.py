@@ -156,6 +156,7 @@ def test_peticion_de_mas_de_6_mb_devuelve_413(client, sesion):
         content_type=MULTIPART,
     )
     assert respuesta.status_code == 413
+    assert "5 MB" in respuesta.get_data(as_text=True)
 
 
 # --- Editar, publicar y eliminar ----------------------------------------------

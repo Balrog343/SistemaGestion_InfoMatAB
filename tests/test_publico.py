@@ -41,7 +41,7 @@ def test_inicio_es_publico_y_muestra_el_nombre(client):
 
 
 def test_inicio_enlaza_al_acceso_del_sistema(client):
-    assert b"Acceso al sistema" in client.get("/").data
+    assert b"Acceso Administrativo" in client.get("/").data
 
 
 def test_inicio_tiene_las_secciones_del_sitio(client):
@@ -114,9 +114,21 @@ def test_las_imagenes_de_noticias_se_pueden_ampliar(client, sesion):
 
 def test_las_fotos_de_instalaciones_se_pueden_ampliar(client):
     html = client.get("/").get_data(as_text=True)
-    assert html.count("data-ampliar") == 3
+    assert html.count("data-ampliar") == 7
 
 
 def test_la_pagina_incluye_el_visor_de_imagenes(client):
     html = client.get("/").get_data(as_text=True)
     assert '<dialog class="visor" id="visor"' in html
+
+def test_la_cabecera_muestra_la_insignia_de_la_escuela(client):
+    html = client.get("/").get_data(as_text=True)
+    assert "img/logo.png" in html
+    assert client.get("/static/img/logo.png").status_code == 200
+
+def test_el_login_permite_volver_al_sitio_publico(client):
+    html = client.get("/admin/reportes", follow_redirects=True).get_data(
+        as_text=True
+    )
+    assert "Volver al sitio" in html
+    assert 'href="/"' in html

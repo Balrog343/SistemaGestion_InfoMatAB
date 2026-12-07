@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 
 from config import CONFIGURACIONES
 
@@ -73,6 +73,10 @@ def create_app(nombre_config=None):
     @app.errorhandler(429)
     def error_429(error):
         return _pagina_error(429, "Demasiadas solicitudes. Espere un momento e intente de nuevo.")
+
+    @app.errorhandler(413)
+    def archivo_demasiado_grande(error):
+        return render_template("errores/archivo_grande.html"), 413
 
     from app.commands import registrar_comandos
 
