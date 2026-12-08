@@ -9,8 +9,18 @@ bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
 def _destino_seguro(destino):
-    """Acepta solo rutas internas, para evitar redirecciones a sitios externos."""
-    if destino and destino.startswith("/") and not destino.startswith("//") and "\\" not in destino:
+    """Acepta solo rutas internas, para evitar redirecciones a sitios externos.
+
+    Se rechazan los caracteres de control: el navegador elimina tabuladores y saltos
+    de línea, y "/<tab>/sitio.com" terminaría siendo "//sitio.com" (otro dominio).
+    """
+    if (
+        destino
+        and destino.startswith("/")
+        and not destino.startswith("//")
+        and "\\" not in destino
+        and all(ord(caracter) >= 32 and caracter != "\x7f" for caracter in destino)
+    ):
         return destino
     return None
 

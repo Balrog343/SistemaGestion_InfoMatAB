@@ -121,6 +121,18 @@ def test_redireccion_externa_se_ignora(client, crear_usuario, clave_valida):
     assert respuesta.headers["Location"].endswith("/admin/")
 
 
+@pytest.mark.parametrize("destino", ["/%09/sitio-externo.example", "/%0A/sitio-externo.example"])
+def test_redireccion_con_caracteres_de_control_se_ignora(client, crear_usuario, clave_valida, destino):
+    # El navegador quita tabuladores y saltos de línea: "/\t/sitio" se volvería "//sitio".
+    crear_usuario("directora", "administrador")
+    respuesta = client.post(
+        f"/auth/login?next={destino}",
+        data={"nombre_usuario": "directora", "password": clave_valida},
+    )
+    assert respuesta.status_code == 302
+    assert respuesta.headers["Location"].endswith("/admin/")
+
+
 def test_redireccion_interna_se_respeta(client, crear_usuario, clave_valida):
     crear_usuario("directora", "administrador")
     respuesta = client.post(

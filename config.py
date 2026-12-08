@@ -25,6 +25,9 @@ def _url_bd(nombre_bd):
 class Config:
     SECRET_KEY = os.environ["SECRET_KEY"]
     SQLALCHEMY_DATABASE_URI = _url_bd(os.environ["DB_NAME"])
+    # Algunos servidores MySQL (por ejemplo, PythonAnywhere) cierran las conexiones
+    # inactivas a los 5 minutos: se renuevan antes y se comprueban antes de usarlas.
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_recycle": 280, "pool_pre_ping": True}
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
@@ -42,7 +45,10 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = _url_bd(os.environ["DB_NAME_TEST"])
+    # Con .get(): en el servidor de producción esta variable no tiene por qué existir.
+    SQLALCHEMY_DATABASE_URI = _url_bd(
+        os.environ.get("DB_NAME_TEST", os.environ["DB_NAME"] + "_test")
+    )
     WTF_CSRF_ENABLED = False
     RATELIMIT_ENABLED = False
 
