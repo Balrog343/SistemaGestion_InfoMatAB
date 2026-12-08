@@ -1,0 +1,40 @@
+# Servicio de systemd: mantiene el sistema en marcha con gunicorn.
+#
+# Instalación (ver deployment/GUIA_HOSTINGER.md, paso 7):
+#   sudo cp /srv/infomat/deployment/systemd/infomat.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now infomat
+#
+# Un solo proceso con varios hilos: así el límite de intentos del login
+# (que se guarda en memoria) es el mismo para todas las peticiones.
+
+[Unit]
+Description=Sistema de matricula Aguas Blancas (gunicorn)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+User=infomat
+Group=infomat
+WorkingDirectory=/srv/infomat
+Environment=FLASK_CONFIG=production
+ExecStart=/srv/infomat/venv/bin/gunicorn \
+    --workers 1 \
+    --threads 4 \
+    --bind 127.0.0.1:8000 \
+    --timeout 60 \
+    --access-logfile - \
+    --error-logfile - \
+    run:app
+Restart=on-failure
+RestartSec=5
+
+# Endurecimiento: el servicio no puede escribir fuera de /srv ni ganar privilegios.
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
