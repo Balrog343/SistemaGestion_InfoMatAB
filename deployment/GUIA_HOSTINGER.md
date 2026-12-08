@@ -1,7 +1,7 @@
 # Publicar el sistema en un VPS de Hostinger
 
 Esta guía deja el sistema completo (sitio público, login, panel, reportes y publicaciones)
-funcionando en `https://DOMINIO`, igual que en local.
+funcionando en `https://cebaguasblancas.tech`, igual que en local.
 
 ```
 Internet ──HTTPS──► nginx ──► gunicorn (Flask) ──► MySQL
@@ -12,15 +12,11 @@ Internet ──HTTPS──► nginx ──► gunicorn (Flask) ──► MySQL
 
 - Un **VPS** de Hostinger (el plan KVM 1 es suficiente). El "Web Hosting" compartido no sirve:
   no ejecuta Flask.
-- Un **dominio** (o subdominio). Es obligatorio, porque en producción la sesión solo funciona por
-  HTTPS y el certificado gratuito necesita un dominio.
+- El dominio **`cebaguasblancas.tech`**. Es obligatorio, porque en producción la sesión solo
+  funciona por HTTPS y el certificado gratuito necesita un dominio. La guía y
+  `nginx/infomat.conf` ya lo usan.
 
-En toda la guía, cambie:
-
-| Texto | Por |
-|---|---|
-| `IP_DEL_VPS` | La dirección IP del VPS (hPanel → VPS → Resumen) |
-| `DOMINIO` | Su dominio, por ejemplo `cebgaguasblancas.com` |
+En toda la guía, cambie `IP_DEL_VPS` por la dirección IP del VPS (hPanel → VPS → Resumen).
 
 Los comandos que empiezan con `PS>` se escriben en **PowerShell, en su computadora**.
 Los demás se escriben **en el servidor**, conectado por SSH.
@@ -53,7 +49,13 @@ cree o edite dos registros:
 | A | `@` | `IP_DEL_VPS` |
 | A | `www` | `IP_DEL_VPS` |
 
+Si el dominio estuvo configurado antes para GitHub Pages, **borre** los registros que apuntan a
+GitHub: los `A` con IP `185.199.108.153` a `185.199.111.153`, los `AAAA` de GitHub y el `CNAME` de
+`www` hacia `balrog343.github.io`. Si quedan, parte de las visitas llegaría a GitHub en lugar del VPS.
+La página de GitHub Pages seguirá disponible en `https://balrog343.github.io/SistemaGestion_InfoMatAB/`.
+
 El cambio puede tardar desde minutos hasta unas horas. Puede seguir con los pasos siguientes mientras tanto.
+Para comprobarlo, `ping cebaguasblancas.tech` debe mostrar la IP del VPS.
 
 ## 3. Primera conexión y usuario de trabajo
 
@@ -202,13 +204,12 @@ Si no arranca, el motivo aparece en `journalctl -u infomat -n 50`.
 
 ```bash
 sudo cp /srv/infomat/deployment/nginx/infomat.conf /etc/nginx/sites-available/infomat
-sudo sed -i 's/DOMINIO/su-dominio.com/g' /etc/nginx/sites-available/infomat   # ← su dominio real
 sudo ln -s /etc/nginx/sites-available/infomat /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-En este punto, `http://DOMINIO` ya debe mostrar la portada. El **login todavía no funciona**:
+En este punto, `http://cebaguasblancas.tech` ya debe mostrar la portada. El **login todavía no funciona**:
 necesita HTTPS (paso siguiente).
 
 ## 9. Activar HTTPS
@@ -216,14 +217,14 @@ necesita HTTPS (paso siguiente).
 Cuando el dominio ya apunte al VPS (paso 2):
 
 ```bash
-sudo certbot --nginx -d DOMINIO -d www.DOMINIO
+sudo certbot --nginx -d cebaguasblancas.tech -d www.cebaguasblancas.tech
 ```
 
 Acepte los términos y escriba un correo para los avisos de vencimiento. Certbot instala el
 certificado, redirige HTTP a HTTPS y lo renueva solo (puede comprobarlo con
 `sudo certbot renew --dry-run`).
 
-Abra `https://DOMINIO`, entre en **Acceso Administrativo** e inicie sesión: el sistema ya está en línea.
+Abra `https://cebaguasblancas.tech`, entre en **Acceso Administrativo** e inicie sesión: el sistema ya está en línea.
 
 ## 10. Respaldos automáticos
 
@@ -288,7 +289,7 @@ entrar una vez al mes y ejecutar el último comando.
 
 ## 13. Enlazar desde GitHub Pages
 
-En `docs/index.html`, cambie los dos enlaces `acceso.html` por `https://DOMINIO/auth/login`.
+En `docs/index.html`, cambie los dos enlaces `acceso.html` por `https://cebaguasblancas.tech/auth/login`.
 Así, el botón *Acceso Administrativo* de la página de GitHub lleva al login real.
 
 ---
@@ -302,4 +303,4 @@ Así, el botón *Acceso Administrativo* de la página de GitHub lleva al login r
 | `413 Request Entity Too Large` al subir una imagen | Falta `client_max_body_size` en nginx (paso 8) |
 | La portada se ve sin estilos | La ruta de `/static/` en nginx no coincide con `/srv/infomat/app/static/` |
 | `Access denied for user 'matricula_app'` | La contraseña del `.env` no coincide con la del paso 5 |
-| certbot no puede validar el dominio | El DNS todavía no apunta a la IP (paso 2): compruébelo con `ping DOMINIO` |
+| certbot no puede validar el dominio | El DNS todavía no apunta a la IP (paso 2): compruébelo con `ping cebaguasblancas.tech` |
