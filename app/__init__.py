@@ -20,12 +20,16 @@ from app.routes.institucional import bp as institucional_bp
 
 from app.routes.publicaciones import bp as publicaciones_bp
 
+from werkzeug.middleware.proxy_fix import ProxyFix
+
 def create_app(nombre_config=None):
     nombre_config = nombre_config or os.environ.get("FLASK_CONFIG", "development")
 
     app = Flask(__name__)
     app.config.from_object(CONFIGURACIONES[nombre_config])
     app.config["ENTORNO"] = nombre_config
+    if nombre_config == "production":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     db.init_app(app)
     migrate.init_app(app, db)
