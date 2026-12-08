@@ -49,10 +49,8 @@ cree o edite dos registros:
 | A | `@` | `IP_DEL_VPS` |
 | A | `www` | `IP_DEL_VPS` |
 
-Si el dominio estuvo configurado antes para GitHub Pages, **borre** los registros que apuntan a
-GitHub: los `A` con IP `185.199.108.153` a `185.199.111.153`, los `AAAA` de GitHub y el `CNAME` de
-`www` hacia `balrog343.github.io`. Si quedan, parte de las visitas llegaría a GitHub en lugar del VPS.
-La página de GitHub Pages seguirá disponible en `https://balrog343.github.io/SistemaGestion_InfoMatAB/`.
+Si el dominio tenía otros registros `A`, `AAAA` o `CNAME` de una configuración anterior, **borre** los que
+no apunten al VPS. Si quedan, parte de las visitas llegaría a otro destino en lugar del VPS.
 
 El cambio puede tardar desde minutos hasta unas horas. Puede seguir con los pasos siguientes mientras tanto.
 Para comprobarlo, `ping cebaguasblancas.tech` debe mostrar la IP del VPS.
@@ -286,11 +284,6 @@ la aplicación.
 
 Ubuntu instala por su cuenta las actualizaciones de seguridad (`unattended-upgrades`), pero conviene
 entrar una vez al mes y ejecutar el último comando.
-
-## 13. Enlazar desde GitHub Pages
-
-En `docs/index.html`, cambie los dos enlaces `acceso.html` por `https://cebaguasblancas.tech/auth/login`.
-Así, el botón *Acceso Administrativo* de la página de GitHub lleva al login real.
 
 ---
 
